@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
 from . import drawings, exports, geometry, planning, sample, solver
+from .next_export import DEFAULT_CSP, NextExport
 from .store import Database, Problem, access, audit, change, decoded, encode, expected, now, state, token
 
 WEB=Path(__file__).with_name("web")
@@ -164,8 +165,10 @@ class Worker:
 class Server(ThreadingHTTPServer):
     daemon_threads=True
     allow_reuse_address=True
-    def __init__(self,address,db):
+    def __init__(self,address,db,web_export=None,public_origin=None):
         self.db=db
+        self.web_export=web_export
+        self.public_origin=public_origin
         self.worker=Worker(db)
         self.login_lock=threading.Lock()
         self.login_attempts={}
@@ -180,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
     def db(self):
         return self.server.db
 
-    def send(self,status,data,content_type="application/json; charset=utf-8",headers=None):
+    def send(self,status,data,content_type="application/json; charset=utf-8",headers=None,policy=DEFAULT_CSP):
         if isinstance(data,dict) or isinstance(data,list):
             data=encode(data).encode()
         self.send_response(status)
@@ -190,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("X-Frame-Options","DENY")
         self.send_header("Referrer-Policy","no-referrer")
-        self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        self.send_header("Content-Security-Policy",policy)
         for key,value in (headers or {}).items():
             self.send_header(key,value)
         self.end_headers()
@@ -231,6 +234,9 @@ class Handler(BaseHTTPRequestHandler):
         c.load(self.headers.get("Cookie",""))
         return c["kp_session"].value if "kp_session" in c else ""
 
+    def allow_secure_cookie(self):
+        return "; Secure" if getattr(self.server,"public_origin",None) else ""
+
     def user(self):
         key=hashlib.sha256(self.cookie().encode()).hexdigest()
         with self.db.transaction(False) as c:
@@ -255,12 +261,20 @@ class Handler(BaseHTTPRequestHandler):
         parts=u.path.strip("/").split("/")
         try:
             if parts[0]!="api":
-                if method=="GET" and u.path in ("/","/app.js","/style.css","/mark.svg"):
-                    f=WEB/("index.html" if u.path=="/" else parts[0])
-                    return self.binary(f.read_bytes(),mimetypes.guess_type(f)[0] or "application/octet-stream")
+                if method=="GET":
+                    exported=getattr(self.server,"web_export",None)
+                    asset=exported.read(u.path) if exported else None
+                    if asset:
+                        body,mime,policy=asset
+                        return self.send(200,body,mime,policy=policy)
+                    if u.path in ("/","/app.js","/style.css","/mark.svg"):
+                        f=WEB/("index.html" if u.path=="/" else parts[0])
+                        return self.binary(f.read_bytes(),mimetypes.guess_type(f)[0] or "application/octet-stream")
                 raise Problem(404,"not_found","ページが見つかりません。")
+            origin=self.headers.get("Origin")
+            trusted=getattr(self.server,"public_origin",None)
             if method!="GET" and (self.headers.get("Sec-Fetch-Site")=="cross-site"
-                 or self.headers.get("Origin") and urlsplit(self.headers["Origin"]).netloc!=self.headers.get("Host")):
+                 or origin and origin!=trusted and urlsplit(origin).netloc!=self.headers.get("Host")):
                 raise Problem(403,"origin","この送信元から操作できません。")
             result=self.dispatch(method,parts[1:],parse_qs(u.query))
             if result is not None:
@@ -286,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
         if parts==["session"] and verb=="DELETE":
             with self.db.transaction() as c:
                 c.execute("DELETE FROM sessions WHERE digest=?",(hashlib.sha256(self.cookie().encode()).hexdigest(),))
-            self.send(200,{"signed_out":True},headers={"Set-Cookie":"kp_session=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/"})
+            self.send(200,{"signed_out":True},headers={"Set-Cookie":"kp_session=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/"+self.allow_secure_cookie()})
             return None
         if parts==["projects"]:
             if verb=="GET":
@@ -328,7 +342,7 @@ class Handler(BaseHTTPRequestHandler):
             c.execute("DELETE FROM sessions WHERE expires<=?",(int(time.time()),))
             c.execute("INSERT INTO sessions VALUES (?,?,?)",(hashlib.sha256(key.encode()).hexdigest(),actor,int(time.time())+SESSION_TTL))
             audit(c,None,actor,"session.login")
-        self.send(200,{"name":actor},headers={"Set-Cookie":f"kp_session={key}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_TTL}"})
+        self.send(200,{"name":actor},headers={"Set-Cookie":f"kp_session={key}; HttpOnly; SameSite=Strict; Path=/; Max-Age={SESSION_TTL}"+self.allow_secure_cookie()})
         return None
 
     def create_project(self,actor,data):
@@ -735,6 +749,8 @@ def main():
     a.add_argument("--role",choices=["admin","member","reviewer"],default="member")
     b=subs.add_parser("serve")
     b.add_argument("--port",type=int,default=8765)
+    b.add_argument("--next-export",type=Path,help="Next.js の out ディレクトリを /live で配信")
+    b.add_argument("--public-origin",help="HTTPS 転送先のオリジン。ポートを公開する設定ではありません。")
     args=parser.parse_args()
     import os
     os.umask(0o077)
@@ -749,7 +765,17 @@ def main():
     for app in ("pdfinfo","pdftoppm","pdftotext","pdftocairo","ffmpeg","ffprobe","tesseract"):
         if not shutil.which(app):
             LOG.warning("%s is missing",app)
-    server=Server(("127.0.0.1",args.port),db)
+    try:
+        web_export=NextExport(args.next_export) if args.next_export else None
+        public_origin=args.public_origin or os.environ.get("KITCHEN_PUBLIC_ORIGIN")
+        if public_origin:
+            origin=urlsplit(public_origin)
+            if origin.scheme!="https" or not origin.hostname or origin.username is not None or origin.path not in ("","/") or origin.query or origin.fragment:
+                raise ValueError("--public-origin にはパスがない HTTPS オリジンを指定してください。")
+            public_origin=f"https://{origin.netloc}"
+    except ValueError as exc:
+        parser.error(str(exc))
+    server=Server(("127.0.0.1",args.port),db,web_export,public_origin)
     server.worker.start()
     print(f"Kitchen Planner — http://127.0.0.1:{args.port}",flush=True)
     try:
