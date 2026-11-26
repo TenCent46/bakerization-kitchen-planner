@@ -63,7 +63,11 @@ for (const [name, directory, files] of [
   [
     "tesseract.js",
     "ocr",
-    [["dist/tesseract.min.js", "tesseract.min.js"], ["dist/worker.min.js", "worker.min.js"], ["LICENSE"]],
+    [
+      ["dist/tesseract.min.js", "tesseract.min.js"],
+      ["dist/worker.min.js", "worker.min.js"],
+      ["LICENSE.md", "LICENSE"],
+    ],
   ],
   [
     "tesseract.js-core",
