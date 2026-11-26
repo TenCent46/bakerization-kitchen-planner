@@ -19,7 +19,7 @@ def process(action, payload, progress=lambda *_: None):
     if action == "inputs":
         return planning.clean_inputs(payload)
     if action == "generate":
-        inputs = dict(payload["inputs"])
+        inputs = planning.clean_inputs(payload["inputs"])
         if not inputs.get("target_date"):
             inputs["target_date"] = payload["today"]
         snapshot = {

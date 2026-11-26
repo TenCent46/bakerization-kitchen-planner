@@ -100,10 +100,16 @@ geometry = process("geometry", {
             "y": {"a": [55, 126], "b": [55, 426], "mm": 6000},
         },
         "confirmed": True, "dimension_confirmed": True, "error_mm": 8,
+        "elements": [
+            {"id": "column", "kind": "column", "x": 289, "y": 145,
+             "w": 20, "d": 20, "confirmed": True},
+            {"id": "door", "kind": "door", "x": 72, "y": 365,
+             "w": 71, "d": 61, "entrance": True, "confirmed": True},
+        ],
     }
 })
 result = process("generate", {
-    "geometry": geometry, "inputs": process("inputs", {}),
+    "geometry": geometry, "inputs": {"address": "", "district": "", "operation": "scratch"},
     "drawing": {"page": 1}, "today": "2026-11-26",
 })
 len(result["plans"]) > 0 and result["plans"][0]["scene"]["width"] == 9600

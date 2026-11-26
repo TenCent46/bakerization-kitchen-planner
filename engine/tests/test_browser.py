@@ -21,10 +21,10 @@ class BrowserEngineTests(unittest.TestCase):
             }],
         }
         geometry = process("geometry", {"width": 596, "height": 842, "geometry": shape})
-        inputs = process("inputs", {"products": [{
+        inputs = {"address": "", "district": "", "operation": "scratch", "products": [{
             "name": "テスト用ロール", "qty": 40, "grams": 60,
             "per_tray": 8, "bake": 16,
-        }]})
+        }]}
         progress = []
         raw = call("generate", json.dumps({
             "today": "2026-11-26", "inputs": inputs, "geometry": geometry,

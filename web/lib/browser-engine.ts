@@ -5,6 +5,7 @@ const base = process.env.NEXT_PUBLIC_KITCHEN_BASE_PATH || "";
 export const browserPlanner = Boolean(base && base !== "/");
 export const browserPlannerUrl = base + "/live/";
 const runtime = base + "/planner-runtime/";
+const revision = process.env.NEXT_PUBLIC_KITCHEN_REVISION || "local";
 const imageLimit = 45_000_000;
 type Progress = (value: number, message: string) => void;
 type Word = { text: string; box: Rect; method: string };
@@ -48,7 +49,7 @@ export function engine<T>(
   report?: Progress,
   pixels?: ArrayBuffer,
 ): Promise<T> {
-  const current = worker ??= new Worker(runtime + "worker.js");
+  const current = worker ??= new Worker(runtime + "worker.js?rev=" + encodeURIComponent(revision));
   const id = crypto.randomUUID();
   return new Promise((resolve, reject) => {
     const cleanup = () => {

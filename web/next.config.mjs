@@ -9,6 +9,7 @@ const config = {
   output: "export",
   basePath,
   trailingSlash: Boolean(basePath),
+  env: { NEXT_PUBLIC_KITCHEN_REVISION: process.env.GITHUB_SHA || "local" },
   poweredByHeader: false,
   reactStrictMode: true,
 };
