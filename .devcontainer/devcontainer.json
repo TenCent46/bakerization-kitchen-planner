@@ -1,0 +1,11 @@
+{
+  "name": "Bakerization Kitchen Planner",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+  "postCreateCommand": "cd web && npm install --no-audit --no-fund",
+  "forwardPorts": [3000, 8765],
+  "portsAttributes": {
+    "3000": { "label": "Next.js demo", "onAutoForward": "notify" },
+    "8765": { "label": "Python planner and OCR", "onAutoForward": "notify" }
+  }
+}

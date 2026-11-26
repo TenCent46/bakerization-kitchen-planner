@@ -1,0 +1,530 @@
+[
+  {
+    "id": "mbco-4me",
+    "model": "MBCO-4ME",
+    "kind": "oven",
+    "maker": "マルゼン",
+    "w": 700,
+    "d": 700,
+    "h": 580,
+    "price": 734000,
+    "source": "https://www.maruzen-kitchen.co.jp/catalog/pdf/46001.pdf",
+    "as_of": "2026-11-26",
+    "needs": [
+      "power",
+      "water",
+      "drain"
+    ],
+    "power": {
+      "voltage": 200,
+      "phase": "single",
+      "amps": 20
+    },
+    "tray": "400×300",
+    "trays": 4,
+    "accessories": [
+      "maruzen-softener-required"
+    ],
+    "utilities_note": "単相200V・3.1kW。軟水器必須。架台・設置条件は要確認。"
+  },
+  {
+    "id": "mbco-5e",
+    "model": "MBCO-5E",
+    "kind": "oven",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 800,
+    "h": 705,
+    "price": 860000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/catalog/catalog_pdf/bakery-patisserie.pdf",
+    "as_of": "2026-11-26",
+    "needs": [
+      "power",
+      "water",
+      "drain"
+    ],
+    "tray": "600×400|540×390",
+    "trays": 5,
+    "utilities_note": "9.5kW・手元開閉器40A。メーカーの設置図・軟水器の要否を確認。"
+  },
+  {
+    "id": "bpr-096",
+    "model": "BPR-096",
+    "kind": "storage",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 600,
+    "h": 1800,
+    "price": 102000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/shelf/item-tn_050/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-096t",
+    "model": "BW-096T",
+    "kind": "pack",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 600,
+    "h": 800,
+    "price": 57000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/catalog/catalog_pdf/48010.pdf",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "as25c",
+    "model": "AS25C",
+    "kind": "mixer",
+    "maker": "愛工舎製作所",
+    "w": 566,
+    "d": 847,
+    "h": 1055,
+    "price": null,
+    "source": "https://aicohsha.co.jp/mixer/spiral-mixer/as/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "power"
+    ],
+    "utilities_note": "三相200V。ボール満容量45L。配合別の最小・最大仕込量は要確認。"
+  },
+  {
+    "id": "hdc-7s1ta",
+    "model": "HDC-7S1TA",
+    "kind": "proof",
+    "maker": "ホシザキ",
+    "w": 900,
+    "d": 800,
+    "h": 850,
+    "price": 1734000,
+    "source": "https://www.hoshizaki.co.jp/p/bakery/dough-conditioner/lineup.html",
+    "as_of": "2026-11-26",
+    "needs": [
+      "power"
+    ],
+    "tray": "600×400|540×390",
+    "trays": 7,
+    "utilities_note": "単相100V。天板仕様の組み合わせを確認。"
+  },
+  {
+    "id": "mbrc-620",
+    "model": "MBRC-620",
+    "kind": "rack",
+    "maker": "マルゼン",
+    "w": 495,
+    "d": 620,
+    "h": 1705,
+    "price": 85000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/catalog/catalog_pdf/bakery-patisserie.pdf",
+    "as_of": "2026-11-26",
+    "tray": "600×400|540×390",
+    "trays": 20
+  },
+  {
+    "id": "bshdx-044h",
+    "model": "BSHDX-044H",
+    "kind": "handwash",
+    "maker": "マルゼン",
+    "w": 450,
+    "d": 400,
+    "h": 850,
+    "price": 315000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/cleaning-all/automatic-hand-wash/item-bshd_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain",
+      "power"
+    ],
+    "utilities_note": "自動水栓・石けん液・消毒液ディスペンサー。"
+  },
+  {
+    "id": "bshd-044h",
+    "model": "BSHD-044H",
+    "kind": "handwash",
+    "maker": "マルゼン",
+    "w": 450,
+    "d": 400,
+    "h": 850,
+    "price": 295000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/cleaning-all/automatic-hand-wash/item-bshd_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain",
+      "power"
+    ],
+    "utilities_note": "自動水栓。"
+  },
+  {
+    "id": "bshdx-064h",
+    "model": "BSHDX-064H",
+    "kind": "handwash",
+    "maker": "マルゼン",
+    "w": 600,
+    "d": 450,
+    "h": 850,
+    "price": 326000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/cleaning-all/automatic-hand-wash/item-bshd_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain",
+      "power"
+    ],
+    "utilities_note": "自動水栓。"
+  },
+  {
+    "id": "bshd-064h",
+    "model": "BSHD-064H",
+    "kind": "handwash",
+    "maker": "マルゼン",
+    "w": 600,
+    "d": 450,
+    "h": 850,
+    "price": 306000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/cleaning-all/automatic-hand-wash/item-bshd_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain",
+      "power"
+    ],
+    "utilities_note": "自動水栓。"
+  },
+  {
+    "id": "rt-120mtcj",
+    "model": "RT-120MTCJ",
+    "kind": "cold",
+    "maker": "ホシザキ",
+    "w": 1200,
+    "d": 450,
+    "h": 800,
+    "price": 590000,
+    "source": "https://www.hoshizaki.co.jp/p/f-refrigerator/table/rt-120mtc/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "power"
+    ],
+    "utilities_note": "テーブル形冷蔵庫、定格内容積165L。"
+  },
+  {
+    "id": "bw-t094",
+    "model": "BW-T094",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 450,
+    "h": 800,
+    "price": 41000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t124",
+    "model": "BW-T124",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 1200,
+    "d": 450,
+    "h": 800,
+    "price": 44000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t154",
+    "model": "BW-T154",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 1500,
+    "d": 450,
+    "h": 800,
+    "price": 53000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t066",
+    "model": "BW-T066",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 600,
+    "d": 600,
+    "h": 800,
+    "price": 41000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t076",
+    "model": "BW-T076",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 750,
+    "d": 600,
+    "h": 800,
+    "price": 45000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t096",
+    "model": "BW-T096",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 600,
+    "h": 800,
+    "price": 47000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t106",
+    "model": "BW-T106",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 1000,
+    "d": 600,
+    "h": 800,
+    "price": 54000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t126",
+    "model": "BW-T126",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 1200,
+    "d": 600,
+    "h": 800,
+    "price": 57000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t156",
+    "model": "BW-T156",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 1500,
+    "d": 600,
+    "h": 800,
+    "price": 68000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t097",
+    "model": "BW-T097",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 750,
+    "h": 800,
+    "price": 56000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t127",
+    "model": "BW-T127",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 1200,
+    "d": 750,
+    "h": 800,
+    "price": 67000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bw-t157",
+    "model": "BW-T157",
+    "kind": "bench",
+    "maker": "マルゼン",
+    "w": 1500,
+    "d": 750,
+    "h": 800,
+    "price": 81000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/cooking-table/item-ct_010/",
+    "as_of": "2026-11-26"
+  },
+  {
+    "id": "bs1-044",
+    "model": "BS1-044",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 450,
+    "d": 450,
+    "h": 800,
+    "price": 63000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-046",
+    "model": "BS1-046",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 450,
+    "d": 600,
+    "h": 800,
+    "price": 70000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-064",
+    "model": "BS1-064",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 600,
+    "d": 450,
+    "h": 800,
+    "price": 65000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-066",
+    "model": "BS1-066",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 600,
+    "d": 600,
+    "h": 800,
+    "price": 75000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-067",
+    "model": "BS1-067",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 600,
+    "d": 750,
+    "h": 800,
+    "price": 89000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-074",
+    "model": "BS1-074",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 750,
+    "d": 450,
+    "h": 800,
+    "price": 68000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-076",
+    "model": "BS1-076",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 750,
+    "d": 600,
+    "h": 800,
+    "price": 79000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-077",
+    "model": "BS1-077",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 750,
+    "d": 750,
+    "h": 800,
+    "price": 97000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-094",
+    "model": "BS1-094",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 450,
+    "h": 800,
+    "price": 78000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-096",
+    "model": "BS1-096",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 600,
+    "h": 800,
+    "price": 86000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  },
+  {
+    "id": "bs1-097",
+    "model": "BS1-097",
+    "kind": "sink",
+    "maker": "マルゼン",
+    "w": 900,
+    "d": 750,
+    "h": 800,
+    "price": 103000,
+    "source": "https://www.maruzen-kitchen.co.jp/product/work-equipment/sink/item-snk_010/",
+    "as_of": "2026-11-26",
+    "needs": [
+      "water",
+      "drain"
+    ]
+  }
+]

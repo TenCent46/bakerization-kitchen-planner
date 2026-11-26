@@ -1,0 +1,3 @@
+*.pdf binary
+*.png binary
+web/public/demo/*.csv text eol=crlf
