@@ -85,12 +85,13 @@ for (const [name, directory, files] of [
 await copyFile(resolve(web, "scripts/browser-worker.js"), resolve(destination, "worker.js"));
 await writeFile(resolve(destination, "engine.json"), JSON.stringify(Object.fromEntries(sources)));
 
-const { loadPyodide } = await import("pyodide");
-const python = await loadPyodide({ indexURL: resolve(destination, "python") + "/" });
-python.FS.mkdirTree("/planner/app/data");
-for (const [name, body] of sources) python.FS.writeFile("/planner/app/" + name, body);
-python.runPython("import sys\nsys.path.insert(0, '/planner')\nfrom app.browser import process");
-const verified = python.runPython(`
+try {
+  const { loadPyodide } = await import("pyodide");
+  const python = await loadPyodide({ indexURL: resolve(web, "node_modules/pyodide") + "/" });
+  python.FS.mkdirTree("/planner/app/data");
+  for (const [name, body] of sources) python.FS.writeFile("/planner/app/" + name, body);
+  python.runPython("import sys\nsys.path.insert(0, '/planner')\nfrom app.browser import process");
+  const verified = python.runPython(`
 geometry = process("geometry", {
     "width": 596, "height": 842, "geometry": {
         "boundary": [[55, 126], [535, 126], [535, 426], [55, 426]],
@@ -107,5 +108,9 @@ result = process("generate", {
 })
 len(result["plans"]) > 0 and result["plans"][0]["scene"]["width"] == 9600
 `);
-assert.equal(verified, true, "WebAssembly layout smoke test");
-console.log("Verified browser runtime and a 9,600 mm test layout");
+  assert.equal(verified, true, "WebAssembly layout smoke test");
+  console.log("Verified browser runtime and a 9,600 mm test layout");
+} catch (error) {
+  console.error("Browser runtime check failed:", error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+}
