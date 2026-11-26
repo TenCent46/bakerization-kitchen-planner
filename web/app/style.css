@@ -109,6 +109,18 @@ p {
   border-radius: 100%;
   background: #f0cb85;
 }
+.brand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem 0.75rem;
+}
+.demo-live-link {
+  color: #254f3a;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
 .icon {
   display: inline-block;
   flex: none;

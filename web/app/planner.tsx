@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { asset } from "../lib/assets";
+import { browserPlanner, browserPlannerUrl } from "../lib/browser-engine";
 import { footprint, hasMoved, inspectEdit, productionUse } from "../lib/demo";
 import type {
   DemoData,
@@ -257,9 +258,10 @@ export function Planner({ data }: { data: DemoData }) {
             <small>KITCHEN PLANNER</small>
           </div>
         </div>
-        <span className="demo-mark">
-          <i /> サンプル・架空店舗
-        </span>
+        <div className="brand-actions">
+          <span className="demo-mark"><i /> サンプル・架空店舗</span>
+          {browserPlanner && <a className="demo-live-link" href={browserPlannerUrl}>自分の図面で試す</a>}
+        </div>
       </header>
       <main>
         <div className="eyeline">

@@ -32,13 +32,15 @@ Python 3.11 以降、Poppler、FFmpeg、Tesseract。日本語の画像OCRには 
 
 ## GitHub から操作する場合
 
-GitHub Pages は Next.js の静的デモ用です。専用リポジトリの Settings → Pages で公開元を GitHub Actions に設定し、Actions の **Publish Kitchen Planner demo** を手動実行します。プロジェクトのサブパスは公開先に合わせてビルドに渡します。
+GitHub Pages のトップには三鷹店の静的デモ、`/live/` には実際のPDF・JPEG・PNGを読み込める公開版を配置します。元のデモは `archive/demo-v0.2.0` に保存しています。専用リポジトリの Settings → Pages で公開元を GitHub Actions に設定し、Actions の **Publish Kitchen Planner demo** を `main` で実行します。プロジェクトのサブパスは公開先に合わせてビルドに渡します。
+
+公開版は PDF.js、Tesseract.js と Pyodide で図面の表示・読み取り・配置をブラウザ内で実行します。初回の処理時にランタイムと辞書を GitHub Pages から読み込みます。図面や案件情報の送信先はなく、原本と保存済みの結果は端末のブラウザに保持されます。別の端末と共有する機能は認証付きの実証エンジンで扱います。
 
 実図面を取り込む実証エンジンは GitHub Codespaces でも開発用に起動できます。専用リポジトリの Code → Codespaces から作成し、上の Python コマンドを実行します。転送ポート 8765 から開けます。開発中の確認用としてポートをプライベートのまま使います。動作は Codespace の稼働中に限られます。
 
 ## Next.js の実図面ワークスペース
 
-`feat/live-drawing-planner` は、実図面の送信・OCR・寸法校正・自動配置までを Next.js の `/live` から行う開発版です。旧画面は同じエンジンの `/` で利用できます。
+Pythonサーバーを使う開発版は、実図面の送信・OCR・寸法校正・自動配置までを Next.js の `/live` から行います。旧画面は同じエンジンの `/` で利用できます。ローカルの認証付き版をビルドするときは `NEXT_PUBLIC_KITCHEN_BASE_PATH` を未指定にします。
 
 ```sh
 cd web

@@ -22,6 +22,30 @@ const facilityStatuses: Record<string, string> = {
   na: "非該当",
 };
 
+function downloadEquipment(plan: LivePlan) {
+  const cell = (value: string | number | null) => {
+    const raw = String(value ?? "");
+    const safe = typeof value === "string" && /^[\s]*[=+\-@]/.test(raw) ? "'" + raw : raw;
+    return '"' + safe.replaceAll('"', '""') + '"';
+  };
+  const rows = [
+    ["機器ID", "設備区分", "型式", "メーカー", "幅 mm", "奥行 mm", "税抜価格 円", "明細の根拠"],
+    ...plan.equipment.map((unit) => {
+      const price = plan.estimate.lines.find((line) => line.variant_id === unit.variant_id
+        || line.equipment_id === unit.id);
+      return [unit.id, unit.label, unit.model, unit.maker, unit.w, unit.d,
+        unit.price ?? "要見積り", price?.basis ?? ""];
+    }),
+  ];
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((row) => row.map(cell).join(",")).join("\r\n")],
+    { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "kitchen-equipment.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function LayoutResults({
   layouts,
   job,
@@ -90,6 +114,7 @@ export function LayoutResults({
                   </li>
                 ))}
               </ol>
+              <button type="button" onClick={() => downloadEquipment(plan)}>機器明細CSV</button>
               {[
                 ...plan.check.violations,
                 ...plan.check.unknown,
@@ -112,6 +137,19 @@ export function LayoutResults({
               )}
             </div>
           </div>
+          {plan.production.stages.length > 0 && (
+            <details className="live-options">
+              <summary>製造時間の試算</summary>
+              <ul className="live-list">
+                {plan.production.stages.map((stage) => (
+                  <li key={stage.kind}>
+                    {stage.label} · {stage.minutes ?? "未確定"} 分 / 作業枠 {stage.available ?? "未設定"} 分
+                    {stage.status === "shortfall" && " · 時間不足"}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <details className="live-options">
             <summary>施設基準の確認事項</summary>
             <ul className="live-list">

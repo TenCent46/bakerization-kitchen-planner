@@ -8,6 +8,7 @@ if (basePath && !/^\/(?:[A-Za-z0-9_.~-]+\/)*[A-Za-z0-9_.~-]+$/.test(basePath)) {
 const config = {
   output: "export",
   basePath,
+  trailingSlash: Boolean(basePath),
   poweredByHeader: false,
   reactStrictMode: true,
 };

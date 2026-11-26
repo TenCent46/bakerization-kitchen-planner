@@ -275,3 +275,16 @@
     grid-template-columns: 1fr;
   }
 }
+.live-nav {
+  color: inherit;
+  font-weight: 650;
+}
+.live-production {
+  grid-column: 1 / -1;
+}
+.live-production fieldset {
+  margin: 0 0 0.75rem;
+}
+.live-production legend {
+  font-weight: 650;
+}

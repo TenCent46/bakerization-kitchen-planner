@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import type { Product } from "../../lib/demo";
 import { DrawingEditor } from "./drawing-editor";
 import { LayoutResults } from "./layout-results";
+import { browserHttp } from "../../lib/browser-projects";
+import { browserPlanner, browserPlannerUrl } from "../../lib/browser-engine";
 import {
   EMPTY_GEOMETRY,
   PlannerApiError,
@@ -19,6 +22,8 @@ import type {
   Session,
   Setup,
 } from "../../lib/live";
+
+const request = browserPlanner ? browserHttp : http;
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "処理に失敗しました。";
@@ -44,16 +49,16 @@ export function LivePlanner() {
   const opened = useRef<string | null>(null);
 
   const reloadProjects = useCallback(async () => {
-    setProjects(await http<Project[]>("/projects"));
+    setProjects(await request<Project[]>("/projects"));
   }, []);
 
   useEffect(() => {
     const controller = new AbortController();
-    http<Session>("/session", { signal: controller.signal })
+    request<Session>("/session", { signal: controller.signal })
       .then(async (user) => {
         setSession(user);
         setProjects(
-          await http<Project[]>("/projects", { signal: controller.signal }),
+          await request<Project[]>("/projects", { signal: controller.signal }),
         );
       })
       .catch((error) => {
@@ -87,7 +92,7 @@ export function LivePlanner() {
 
   const open = useCallback(async (id: string) => {
     opened.current = id;
-    const value = await http<ProjectDetail>("/projects/" + id);
+    const value = await request<ProjectDetail>("/projects/" + id);
     if (opened.current === id) setDetail(value);
   }, []);
 
@@ -101,12 +106,12 @@ export function LivePlanner() {
     let timer: ReturnType<typeof setTimeout>;
     async function poll() {
       try {
-        const latest = await http<Job>("/jobs/" + jobId, {
+        const latest = await request<Job>("/jobs/" + jobId, {
           signal: controller.signal,
         });
         if (controller.signal.aborted) return;
         if (!pending(latest)) {
-          const result = await http<ProjectDetail>("/projects/" + projectId, {
+          const result = await request<ProjectDetail>("/projects/" + projectId, {
             signal: controller.signal,
           });
           if (!controller.signal.aborted && opened.current === projectId)
@@ -145,8 +150,8 @@ export function LivePlanner() {
     return perform(async () => {
       const name = fields.get("name");
       const password = fields.get("password");
-      await http("/session", { method: "POST", body: { name, password } });
-      const user = await http<Session>("/session");
+      await request("/session", { method: "POST", body: { name, password } });
+      const user = await request<Session>("/session");
       await reloadProjects();
       setSession(user);
     });
@@ -154,7 +159,7 @@ export function LivePlanner() {
 
   function signOut() {
     return perform(async () => {
-      await http("/session", { method: "DELETE" });
+      await request("/session", { method: "DELETE" });
       opened.current = null;
       setSession(null);
       setProjects([]);
@@ -165,7 +170,7 @@ export function LivePlanner() {
   function create(event: FormEvent<HTMLFormElement>) {
     const fields = form(event);
     return perform(async () => {
-      const { id } = await http<{ id: string }>("/projects", {
+      const { id } = await request<{ id: string }>("/projects", {
         method: "POST",
         body: { name: fields.get("projectName") },
       });
@@ -174,11 +179,45 @@ export function LivePlanner() {
     });
   }
 
+  function trySample() {
+    return perform(async () => {
+      const existing = projects.find(({ name }) => name === "三鷹ベーカリー（サンプル）");
+      if (existing) {
+        await open(existing.id);
+        return;
+      }
+      const project = await request<Project>("/projects", {
+        method: "POST",
+        body: { name: "三鷹ベーカリー（サンプル）" },
+      });
+      await request("/projects/" + project.id + "/sample", {
+        method: "POST",
+        body: { version: project.version },
+      });
+      await reloadProjects();
+      await open(project.id);
+    });
+  }
+
+  function remove() {
+    if (!detail || !window.confirm(`「${detail.project.name}」の図面と配置結果をこのブラウザから削除しますか？`))
+      return;
+    return perform(async () => {
+      await request("/projects/" + detail.project.id, {
+        method: "DELETE",
+        body: { version: detail.project.version },
+      });
+      opened.current = null;
+      setDetail(null);
+      await reloadProjects();
+    });
+  }
+
   function update(path: string, method: string, body: object | File) {
     if (!detail) return Promise.resolve();
     const id = detail.project.id;
     return perform(async () => {
-      await http("/projects/" + id + path, { method, body });
+      await request("/projects/" + id + path, { method, body });
       await open(id);
     });
   }
@@ -190,7 +229,11 @@ export function LivePlanner() {
           <small>BAKERIZATION</small>
           <h1>実図面の厨房設計</h1>
         </div>
-        {session && (
+        {browserPlanner ? (
+          <a className="live-nav" href={browserPlannerUrl.slice(0, -"live/".length)}>
+            三鷹店デモを見る
+          </a>
+        ) : session && (
           <div className="live-account">
             <span>{session.name}</span>
             <button onClick={signOut} disabled={busy}>
@@ -207,6 +250,8 @@ export function LivePlanner() {
         )}
         {connecting ? (
           <p>接続を確認しています。</p>
+        ) : !session && browserPlanner ? (
+          <button onClick={() => window.location.reload()}>再読み込み</button>
         ) : !session ? (
           <Panel title="設計ワークスペースにログイン">
             <form className="live-fields live-login" onSubmit={signIn}>
@@ -231,6 +276,11 @@ export function LivePlanner() {
         ) : (
           <>
             <Panel title="設計案件">
+              {browserPlanner && (
+                <p className="live-muted">
+                  ログイン不要。図面の読み取りと配置計算はブラウザ内で行い、案件もこのブラウザに保存します。
+                </p>
+              )}
               <div className="live-row">
                 <label>
                   開く案件
@@ -268,6 +318,11 @@ export function LivePlanner() {
                     作成
                   </button>
                 </form>
+                {browserPlanner && (
+                  <button type="button" disabled={busy} onClick={trySample}>
+                    サンプル図面で試す
+                  </button>
+                )}
               </div>
             </Panel>
             {detail && (
@@ -278,6 +333,7 @@ export function LivePlanner() {
                 editing={detail.project.permission !== "viewer"}
                 refresh={() => perform(() => open(detail.project.id))}
                 update={update}
+                remove={browserPlanner ? remove : undefined}
               />
             )}
           </>
@@ -299,12 +355,14 @@ function ProjectWorkspace({
   busy,
   update,
   refresh,
+  remove,
 }: {
   detail: ProjectDetail;
   editing: boolean;
   busy: boolean;
   update: Update;
   refresh: () => Promise<void>;
+  remove?: () => Promise<void> | undefined;
 }) {
   const { state, project } = detail;
   const previous = state.geometry;
@@ -350,9 +408,10 @@ function ProjectWorkspace({
       <div className="live-row live-project-heading">
         <h2>{project.name}</h2>
         <span>版 {project.version}</span>
-        <button onClick={refresh}>再読込み</button>
+        <button onClick={refresh} disabled={busy}>再読込み</button>
+        {remove && <button type="button" disabled={busy} onClick={remove}>この案件を削除</button>}
       </div>
-      <Panel title="1. 図面を送信">
+      <Panel title={browserPlanner ? "1. 図面を読み込む" : "1. 図面を送信"}>
         {editing && (
           <form className="live-row" onSubmit={upload}>
             <label>
@@ -366,7 +425,7 @@ function ProjectWorkspace({
               />
             </label>
             <button className="live-primary" disabled={!canEdit}>
-              送信して読み取る
+              {browserPlanner ? "読み取りを開始" : "送信して読み取る"}
             </button>
           </form>
         )}
@@ -418,12 +477,17 @@ function ProjectWorkspace({
             {pending(activeJob) && " · " + activeJob.progress + "%"}
           </p>
         )}
+        {browserPlanner && !state.drawing && project.name === "三鷹ベーカリー（サンプル）" && !busy && (
+          <button type="button" onClick={() => update("/sample", "POST", { version: project.version })}>
+            サンプル図面を読み込む
+          </button>
+        )}
       </Panel>
       {state.reading && (
         <Panel title="2. 読取り結果と実寸を確認">
           <DrawingEditor
             read={state.reading}
-            image={base + "/preview?revision=" + project.version}
+            image={browserPlanner ? state.reading.preview : base + "/preview?revision=" + project.version}
             scale={savedGeometry}
             disabled={!canEdit}
             onChange={() => setGeometryDirty(true)}
@@ -483,6 +547,19 @@ function OperationInputs({
   disabled: boolean;
   onSubmit: (data: Setup) => Promise<void>;
 }) {
+  const [products, setProducts] = useState(
+    (saved.products ?? []).map((value, id) => ({ id, value })),
+  );
+  const nextProductId = useRef(products.length);
+  const numericProductFields = [
+    ["qty", "個数/日", 1, 200000],
+    ["grams", "1個の生地量（g）", 5, 10000],
+    ["per_tray", "天板1枚の個数", 1, 120],
+    ["bake", "焼成（分）", 1, 600],
+    ["proof", "発酵（分）", 1, 1440],
+    ["cool", "放冷（分）", 1, 1440],
+  ] as const;
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -498,6 +575,15 @@ function OperationInputs({
       aisle: numeric("aisle"),
       hours: numeric("hours"),
       budget: numeric("budget"),
+      packaging: fields.has("packaging"),
+      products: products.map(({ id, value }) => ({
+        ...value,
+        name: text(`product-${id}-name`),
+        tray: text(`product-${id}-tray`),
+        ...Object.fromEntries(numericProductFields.map(([key]) => [
+          key, Number(fields.get(`product-${id}-${key}`)),
+        ])),
+      })),
     });
   }
   return (
@@ -572,6 +658,50 @@ function OperationInputs({
             defaultValue={saved.budget ?? ""}
           />
         </label>
+        <label className="live-check">
+          <input name="packaging" type="checkbox" defaultChecked={saved.packaging} />
+          包装工程を含める
+        </label>
+        <fieldset className="live-production">
+          <legend>製造するパン（任意）</legend>
+          {products.map(({ id, value }, index) => (
+            <fieldset className="live-fields" key={id}>
+              <legend>製品 {index + 1}</legend>
+              <label>
+                パンの名前
+                <input name={`product-${id}-name`} defaultValue={value.name} maxLength={80} required />
+              </label>
+              <label>
+                天板の規格
+                <select name={`product-${id}-tray`} defaultValue={value.tray}>
+                  <option value="">指定なし</option>
+                  {[...new Set(["600×400", "530×380", "460×330", value.tray].filter(Boolean))].map((tray) =>
+                    <option value={tray} key={tray}>{tray} mm</option>,
+                  )}
+                </select>
+              </label>
+              {numericProductFields.map(([key, label, min, max]) => (
+                <label key={key}>
+                  {label}
+                  <input type="number" name={`product-${id}-${key}`} min={min} max={max} defaultValue={value[key]} required />
+                </label>
+              ))}
+              <button type="button" disabled={disabled} onClick={() => setProducts((previous) => previous.filter((row) => row.id !== id))}>
+                この製品を外す
+              </button>
+            </fieldset>
+          ))}
+          <button type="button" disabled={disabled || products.length >= 20} onClick={() => {
+            const id = nextProductId.current++;
+            const value: Product = {
+              name: "", qty: 60, grams: 80, per_tray: 10, tray: "", bake: 20,
+              proof: 60, cool: 40, mix: 14, pack: 12, handling: 5, warmup: 20, deadline: null,
+            };
+            setProducts((previous) => [...previous, { id, value }]);
+          }}>
+            製品を追加
+          </button>
+        </fieldset>
         <button disabled={disabled}>製造・設計条件を保存</button>
       </form>
     </details>

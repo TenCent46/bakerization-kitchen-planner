@@ -1,4 +1,4 @@
-import type { Plan, Point, Reading } from "./demo";
+import type { Plan, Point, Product, Reading } from "./demo";
 
 export type Calibration = { a: Point; b: Point; mm: number; method: string };
 
@@ -58,6 +58,8 @@ export type Setup = {
   aisle?: number | null;
   budget?: number | null;
   hours?: number | null;
+  products?: Product[];
+  packaging?: boolean;
 };
 export type LivePlan = Omit<Plan, "scene" | "room_area"> & {
   scene: Plan["scene"] | null;
@@ -97,13 +99,15 @@ export class PlannerApiError extends Error {
   }
 }
 
+export type RequestOptions = { method?: string; body?: object | File; signal?: AbortSignal };
+
 export async function http<T>(
   path: string,
   {
     method = "GET",
     body,
     signal,
-  }: { method?: string; body?: object | File; signal?: AbortSignal } = {},
+  }: RequestOptions = {},
 ) {
   const file = typeof File !== "undefined" && body instanceof File;
   const result = await fetch("/api" + path, {
